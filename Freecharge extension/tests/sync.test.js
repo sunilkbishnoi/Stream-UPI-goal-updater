@@ -27,12 +27,13 @@ function memoryStorage(initial = {}) {
 
 describe('project defaults', () => {
   test('targets the current project and not the stale ZIP project', () => {
-    expect(DEFAULT_PROJECT_REF).toBe('tbgqyxhgkhtirxuccipd');
-    expect(DEFAULT_SUPABASE_URL).toBe('https://tbgqyxhgkhtirxuccipd.supabase.co');
+    expect(DEFAULT_PROJECT_REF).toBe('xwkkfzjxhsyotabzbeow');
+    expect(DEFAULT_SUPABASE_URL).toBe('https://xwkkfzjxhsyotabzbeow.supabase.co');
     expect(syncEndpoint(DEFAULT_SUPABASE_URL)).toBe(
-      'https://tbgqyxhgkhtirxuccipd.supabase.co/functions/v1/sync-freecharge',
+      'https://xwkkfzjxhsyotabzbeow.supabase.co/functions/v1/sync-freecharge',
     );
     expect(DEFAULT_SUPABASE_URL).not.toContain('ukztixhjtgewjmkpulgp');
+    expect(DEFAULT_SUPABASE_URL).not.toContain('tbgqyxhgkhtirxuccipd');
   });
 });
 

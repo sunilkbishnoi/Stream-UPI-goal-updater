@@ -15,7 +15,7 @@ describe('signInWithPassword', () => {
     }));
 
     const session = await signInWithPassword({
-      supabaseUrl: 'https://tbgqyxhgkhtirxuccipd.supabase.co',
+      supabaseUrl: 'https://xwkkfzjxhsyotabzbeow.supabase.co',
       publishableKey: 'sb_publishable_test',
       email: 'streamer@example.com',
       password: 'correct-horse',
@@ -30,7 +30,7 @@ describe('signInWithPassword', () => {
 
     const [url, options] = fetchImpl.mock.calls[0];
     expect(url).toBe(
-      'https://tbgqyxhgkhtirxuccipd.supabase.co/auth/v1/token?grant_type=password',
+      'https://xwkkfzjxhsyotabzbeow.supabase.co/auth/v1/token?grant_type=password',
     );
     expect(options.headers.apikey).toBe('sb_publishable_test');
     expect(JSON.parse(options.body)).toEqual({
@@ -48,7 +48,7 @@ describe('signInWithPassword', () => {
 
     await expect(
       signInWithPassword({
-        supabaseUrl: 'https://tbgqyxhgkhtirxuccipd.supabase.co',
+        supabaseUrl: 'https://xwkkfzjxhsyotabzbeow.supabase.co',
         publishableKey: 'sb_publishable_test',
         email: 'streamer@example.com',
         password: 'wrong',

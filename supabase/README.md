@@ -2,6 +2,8 @@
 
 This directory holds the database migrations and the `sync-freecharge` Edge Function.
 
+The current Supabase project is `xwkkfzjxhsyotabzbeow` (`https://xwkkfzjxhsyotabzbeow.supabase.co`, region `ap-south-1`). `supabase/config.toml` uses that project id and keeps `verify_jwt = true` for `sync-freecharge`. The deleted project `tbgqyxhgkhtirxuccipd` and the older project `ukztixhjtgewjmkpulgp` are not used.
+
 ## Access model
 
 - Streamers sign in with Supabase Auth. There are no hardcoded accounts.

@@ -34,15 +34,18 @@ describe("repository documentation", () => {
     expect(license).toContain("Version 2.0, January 2004");
   });
 
-  it("says the public alias is serving the remediated app and that the backend is not ready", () => {
+  it("says the public alias is serving the remediated app on the current Supabase project", () => {
     const readme = read("README.md");
     expect(readme).toContain("https://upigoalupdate.vercel.app");
-    expect(readme).toMatch(/serving the remediated app again/i);
+    expect(readme).toMatch(/serving the remediated app/i);
+    expect(readme).toContain("xwkkfzjxhsyotabzbeow");
+    expect(readme).toContain("https://xwkkfzjxhsyotabzbeow.supabase.co");
+    expect(readme).toContain("ap-south-1");
     expect(readme).toContain("tbgqyxhgkhtirxuccipd");
-    expect(readme).toMatch(/does not resolve/i);
-    expect(readme).toMatch(/VITE_SUPABASE_PUBLISHABLE_KEY` is still unset|publishable key is still unset/i);
     expect(readme).toContain("ukztixhjtgewjmkpulgp");
-    expect(readme).toMatch(/does not fall back|Do not switch/i);
+    expect(readme).toMatch(/unused|Do not switch/i);
+    expect(readme).not.toMatch(/VITE_SUPABASE_PUBLISHABLE_KEY` is still unset|publishable key is still unset/i);
+    expect(readme).not.toMatch(/tbgqyxhgkhtirxuccipd` currently does not resolve/);
   });
 
   it("documents required public environment variable names without values", () => {

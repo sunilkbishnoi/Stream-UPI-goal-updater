@@ -6,12 +6,12 @@ This folder is `Freecharge extension/`. Load that folder unpacked. Do not use a 
 
 ## Which project receives data
 
-The default backend is Supabase project `tbgqyxhgkhtirxuccipd`:
+The default backend is Supabase project `xwkkfzjxhsyotabzbeow` in `ap-south-1`:
 
-- URL: `https://tbgqyxhgkhtirxuccipd.supabase.co`
-- Sync function: `https://tbgqyxhgkhtirxuccipd.supabase.co/functions/v1/sync-freecharge`
+- URL: `https://xwkkfzjxhsyotabzbeow.supabase.co`
+- Sync function: `https://xwkkfzjxhsyotabzbeow.supabase.co/functions/v1/sync-freecharge`
 
-The older ZIP pointed at project `ukztixhjtgewjmkpulgp`. That project is not used by this extension.
+The deleted project `tbgqyxhgkhtirxuccipd` and the older project `ukztixhjtgewjmkpulgp` are not used by this extension.
 
 The popup lets you change the Supabase URL and publishable key. Data goes to whichever project those settings name.
 

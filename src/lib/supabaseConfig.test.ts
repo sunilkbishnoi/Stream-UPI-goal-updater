@@ -5,7 +5,7 @@ describe("readSupabasePublicConfig", () => {
   it("treats a missing publishable key as unconfigured", () => {
     expect(
       readSupabasePublicConfig({
-        VITE_SUPABASE_URL: "https://tbgqyxhgkhtirxuccipd.supabase.co",
+        VITE_SUPABASE_URL: "https://xwkkfzjxhsyotabzbeow.supabase.co",
         VITE_SUPABASE_PUBLISHABLE_KEY: "",
       }),
     ).toMatchObject({ status: "missing" });

@@ -1,4 +1,4 @@
-export const DEFAULT_PROJECT_REF = 'tbgqyxhgkhtirxuccipd';
+export const DEFAULT_PROJECT_REF = 'xwkkfzjxhsyotabzbeow';
 export const DEFAULT_SUPABASE_URL = `https://${DEFAULT_PROJECT_REF}.supabase.co`;
 
 export function normalizeSupabaseUrl(url) {

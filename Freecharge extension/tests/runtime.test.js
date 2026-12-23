@@ -48,7 +48,7 @@ describe('extension runtime contract', () => {
     expect(manifest.host_permissions).toEqual(
       expect.arrayContaining([
         'https://www.freecharge.in/*',
-        'https://tbgqyxhgkhtirxuccipd.supabase.co/*',
+        'https://xwkkfzjxhsyotabzbeow.supabase.co/*',
       ]),
     );
     expect(joined).not.toMatch(/service.role/i);
@@ -65,7 +65,8 @@ describe('extension runtime contract', () => {
     expect(readme).not.toMatch(/replace your existing README/i);
     expect(readme).not.toMatch(/extension\/content\.js/);
     expect(readme).toMatch(/Freecharge extension/);
-    expect(readme).toMatch(/tbgqyxhgkhtirxuccipd/);
+    expect(readme).toMatch(/xwkkfzjxhsyotabzbeow/);
+    expect(readme).not.toMatch(/DEFAULT_PROJECT_REF = 'tbgqyxhgkhtirxuccipd'/);
     expect(readme).toMatch(/email/i);
     expect(readme).toMatch(/explicit/i);
   });

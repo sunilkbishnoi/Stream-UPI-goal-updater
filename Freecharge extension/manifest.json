@@ -6,7 +6,7 @@
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
     "https://www.freecharge.in/*",
-    "https://tbgqyxhgkhtirxuccipd.supabase.co/*",
+    "https://xwkkfzjxhsyotabzbeow.supabase.co/*",
     "https://*.supabase.co/*"
   ],
   "content_scripts": [
