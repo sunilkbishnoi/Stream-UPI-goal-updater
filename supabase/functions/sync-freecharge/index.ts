@@ -1,79 +1,130 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.87.0'
+import {
+  MAX_BODY_BYTES,
+  classifyInsertResult,
+  corsHeadersForOrigin,
+  emptyCounts,
+  isAllowedOrigin,
+  parseAllowedOrigins,
+  validateTransactionsPayload,
+} from './sync_logic.ts'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
-
-interface FreechargeTransaction {
-  transactionId: string
-  name: string
-  date: string
-  status: string
-  amount: number
+function jsonResponse(
+  body: Record<string, unknown>,
+  status: number,
+  corsHeaders: Record<string, string>,
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
 }
 
 Deno.serve(async (req) => {
-  // Handle CORS preflight
+  const origin = req.headers.get('Origin')
+  const allowedOrigins = parseAllowedOrigins(Deno.env.get('ALLOWED_ORIGINS') ?? undefined)
+  const corsHeaders = corsHeadersForOrigin(origin, allowedOrigins)
+
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
+    if (origin && !isAllowedOrigin(origin, allowedOrigins)) {
+      return new Response(null, { status: 403, headers: { Vary: 'Origin' } })
+    }
+    return new Response(null, { status: 204, headers: corsHeaders })
+  }
+
+  if (req.method !== 'POST') {
+    return jsonResponse({ success: false, error: 'Method not allowed' }, 405, corsHeaders)
+  }
+
+  if (origin && !isAllowedOrigin(origin, allowedOrigins)) {
+    return jsonResponse({ success: false, error: 'Origin not allowed' }, 403, corsHeaders)
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    const supabase = createClient(supabaseUrl, supabaseKey)
-
-    const { transactions } = await req.json() as { transactions: FreechargeTransaction[] }
-
-    if (!transactions || !Array.isArray(transactions)) {
-      console.error('Invalid transactions data received')
-      return new Response(
-        JSON.stringify({ success: false, error: 'Invalid transactions data' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
-      )
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')
+    const publishableKey = Deno.env.get('SUPABASE_ANON_KEY')
+    if (!supabaseUrl || !publishableKey) {
+      console.error('Missing SUPABASE_URL or SUPABASE_ANON_KEY')
+      return jsonResponse({ success: false, error: 'Request failed' }, 500, corsHeaders)
     }
 
-    console.log(`Received ${transactions.length} transactions to sync`)
+    const authHeader = req.headers.get('Authorization')
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return jsonResponse({ success: false, error: 'Unauthorized' }, 401, corsHeaders)
+    }
 
-    let insertedCount = 0
-    let skippedCount = 0
+    const contentLength = req.headers.get('Content-Length')
+    if (contentLength && Number(contentLength) > MAX_BODY_BYTES) {
+      return jsonResponse({ success: false, error: 'Payload too large' }, 413, corsHeaders)
+    }
 
-    for (const tx of transactions) {
+    const rawBody = await req.text()
+    if (rawBody.length > MAX_BODY_BYTES) {
+      return jsonResponse({ success: false, error: 'Payload too large' }, 413, corsHeaders)
+    }
+
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(rawBody)
+    } catch {
+      return jsonResponse({ success: false, error: 'Invalid transactions data' }, 400, corsHeaders)
+    }
+
+    const validated = validateTransactionsPayload(parsed)
+    if (!validated.ok) {
+      return jsonResponse({ success: false, error: validated.error }, 400, corsHeaders)
+    }
+
+    // User-scoped client: publishable key plus the caller's bearer token.
+    // The service role is not used.
+    const supabase = createClient(supabaseUrl, publishableKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+
+    const { data: userData, error: userError } = await supabase.auth.getUser()
+    if (userError || !userData.user) {
+      return jsonResponse({ success: false, error: 'Unauthorized' }, 401, corsHeaders)
+    }
+
+    const ownerId = userData.user.id
+    const counts = emptyCounts()
+
+    for (const tx of validated.transactions) {
       const { error } = await supabase
         .from('freecharge_transactions')
-        .upsert({
+        .insert({
+          owner_id: ownerId,
           transaction_id: tx.transactionId,
           name: tx.name,
           date: tx.date,
           status: tx.status,
           amount: tx.amount,
-        }, { onConflict: 'transaction_id' })
+        })
 
-      if (error) {
-        console.error('Error inserting transaction:', error)
-        skippedCount++
+      const outcome = classifyInsertResult(error?.code)
+      if (outcome === 'inserted') {
+        counts.inserted++
+      } else if (outcome === 'skipped') {
+        counts.skipped++
       } else {
-        insertedCount++
+        console.error('Insert failed', error?.code ?? 'unknown')
+        return jsonResponse({ success: false, error: 'Request failed' }, 500, corsHeaders)
       }
     }
 
-    console.log(`Synced: ${insertedCount} inserted, ${skippedCount} skipped`)
+    console.log(
+      `Synced for owner: ${counts.inserted} inserted, ${counts.updated} updated, ${counts.skipped} skipped`,
+    )
 
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        inserted: insertedCount, 
-        skipped: skippedCount 
-      }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return jsonResponse({
+      success: true,
+      inserted: counts.inserted,
+      updated: counts.updated,
+      skipped: counts.skipped,
+    }, 200, corsHeaders)
   } catch (error) {
-    console.error('Error in sync-freecharge function:', error)
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-    return new Response(
-      JSON.stringify({ success: false, error: errorMessage }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-    )
+    console.error('sync-freecharge failed', error instanceof Error ? error.name : 'unknown')
+    return jsonResponse({ success: false, error: 'Request failed' }, 500, corsHeaders)
   }
 })
