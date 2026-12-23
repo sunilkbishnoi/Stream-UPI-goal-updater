@@ -10,9 +10,21 @@ import QRPage from "./pages/QRPage";
 import NotFound from "./pages/NotFound";
 import LoginPage from "./pages/LoginPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import BackendUnavailablePage from "./pages/BackendUnavailablePage";
 import { useAuth } from "./hooks/useAuth";
+import { useBackendStatus } from "./hooks/useBackendStatus";
 
 const queryClient = new QueryClient();
+
+const RequireBackend = ({ children }: { children: ReactNode }) => {
+  const status = useBackendStatus();
+
+  if (status !== "ready") {
+    return <BackendUnavailablePage reason={status} />;
+  }
+
+  return <>{children}</>;
+};
 
 const RequireAuth = ({ children }: { children: ReactNode }) => {
   const { session, loading } = useAuth();
@@ -42,15 +54,38 @@ const App = () => (
           <Route
             path="/"
             element={(
-              <RequireAuth>
-                <Index />
-              </RequireAuth>
+              <RequireBackend>
+                <RequireAuth>
+                  <Index />
+                </RequireAuth>
+              </RequireBackend>
             )}
           />
-          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/login"
+            element={(
+              <RequireBackend>
+                <LoginPage />
+              </RequireBackend>
+            )}
+          />
           <Route path="/privacy" element={<PrivacyPage />} />
-          <Route path="/top-donors" element={<TopDonorsPage />} />
-          <Route path="/qr" element={<QRPage />} />
+          <Route
+            path="/top-donors"
+            element={(
+              <RequireBackend>
+                <TopDonorsPage />
+              </RequireBackend>
+            )}
+          />
+          <Route
+            path="/qr"
+            element={(
+              <RequireBackend>
+                <QRPage />
+              </RequireBackend>
+            )}
+          />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

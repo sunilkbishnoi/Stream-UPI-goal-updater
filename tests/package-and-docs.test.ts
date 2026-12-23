@@ -34,11 +34,15 @@ describe("repository documentation", () => {
     expect(license).toContain("Version 2.0, January 2004");
   });
 
-  it("does not claim the unavailable Vercel alias is live", () => {
+  it("says the public alias is serving the remediated app and that the backend is not ready", () => {
     const readme = read("README.md");
-    expect(readme).not.toContain("https://upigoalupdate.vercel.app/qr");
-    expect(readme).not.toContain("https://upigoalupdate.vercel.app/top-donors");
-    expect(readme).toMatch(/not currently serving|unavailable|not live/i);
+    expect(readme).toContain("https://upigoalupdate.vercel.app");
+    expect(readme).toMatch(/serving the remediated app again/i);
+    expect(readme).toContain("tbgqyxhgkhtirxuccipd");
+    expect(readme).toMatch(/does not resolve/i);
+    expect(readme).toMatch(/VITE_SUPABASE_PUBLISHABLE_KEY` is still unset|publishable key is still unset/i);
+    expect(readme).toContain("ukztixhjtgewjmkpulgp");
+    expect(readme).toMatch(/does not fall back|Do not switch/i);
   });
 
   it("documents required public environment variable names without values", () => {

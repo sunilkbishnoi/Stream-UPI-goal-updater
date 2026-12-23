@@ -1,0 +1,46 @@
+export type SupabaseConfigStatus = "missing" | "configured";
+
+export interface SupabasePublicConfig {
+  url: string;
+  publishableKey: string;
+  status: SupabaseConfigStatus;
+}
+
+function readEnvValue(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export function readSupabasePublicConfig(
+  env: Record<string, unknown> = import.meta.env as Record<string, unknown>,
+): SupabasePublicConfig {
+  const url = readEnvValue(env.VITE_SUPABASE_URL);
+  const publishableKey = readEnvValue(env.VITE_SUPABASE_PUBLISHABLE_KEY);
+
+  if (!url || !publishableKey) {
+    return { url, publishableKey, status: "missing" };
+  }
+
+  return { url, publishableKey, status: "configured" };
+}
+
+export async function probeSupabaseReachable(
+  url: string,
+  timeoutMs = 5000,
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    await fetchImpl(url, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
