@@ -1,62 +1,65 @@
 import { useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { FreechargeTransaction } from '@/hooks/useDonationStore';
+import { FreechargeTransaction } from '@/lib/donationState';
 
 export const useFreechargeSync = (
-  onNewTransactions: (transactions: FreechargeTransaction[]) => void
+  onNewTransactions: (transactions: FreechargeTransaction[]) => void,
+  ownerId: string | undefined,
 ) => {
-  // Fetch all transactions from database
   const fetchTransactions = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('freecharge_transactions')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('Error fetching freecharge transactions:', error);
+    if (!ownerId) {
       return;
     }
 
-    if (data && data.length > 0) {
-      const formatted: FreechargeTransaction[] = data.map(tx => ({
-        id: tx.id,
-        name: tx.name,
-        date: tx.date,
-        transactionId: tx.transaction_id,
-        status: tx.status,
-        amount: Number(tx.amount),
-      }));
-      onNewTransactions(formatted);
-    }
-  }, [onNewTransactions]);
+    const { data, error } = await supabase
+      .from('freecharge_transactions')
+      .select('id, name, date, transaction_id, status, amount')
+      .eq('owner_id', ownerId)
+      .order('created_at', { ascending: false });
 
-  // Set up realtime subscription
+    if (error) {
+      console.error('Error fetching freecharge transactions:', error.message);
+      return;
+    }
+
+    const formatted: FreechargeTransaction[] = (data ?? []).map((tx) => ({
+      id: tx.id,
+      name: tx.name,
+      date: tx.date,
+      transactionId: tx.transaction_id,
+      status: tx.status,
+      amount: Number(tx.amount),
+    }));
+    onNewTransactions(formatted);
+  }, [onNewTransactions, ownerId]);
+
   useEffect(() => {
-    // Initial fetch
+    if (!ownerId) {
+      return;
+    }
+
     fetchTransactions();
 
-    // Subscribe to new inserts
     const channel = supabase
-      .channel('freecharge-sync')
+      .channel(`freecharge-sync-${ownerId}`)
       .on(
         'postgres_changes',
         {
-          event: 'INSERT',
+          event: '*',
           schema: 'public',
           table: 'freecharge_transactions',
+          filter: `owner_id=eq.${ownerId}`,
         },
-        (payload) => {
-          console.log('New transaction synced:', payload);
-          // Refetch all to update
+        () => {
           fetchTransactions();
-        }
+        },
       )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [fetchTransactions]);
+  }, [fetchTransactions, ownerId]);
 
   return { refetch: fetchTransactions };
 };

@@ -1,80 +1,50 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
+import { usePublicOverlayState } from '@/hooks/useOverlayState';
+import { readOverlayToken } from '@/lib/overlay';
+import { buildUpiPayUrl } from '@/lib/upi';
 
 const QRPage = () => {
-  const [state, setState] = useState({
-    upiId: '',
-    current: 0,
-    goal: 12000,
-  });
+  const location = useLocation();
+  const token = readOverlayToken(location.search);
+  const { state, loading, missing } = usePublicOverlayState(token);
+  const upiLink = state ? buildUpiPayUrl(state.upiId) : null;
 
-  useEffect(() => {
-    // Load state from localStorage
-    const loadState = () => {
-      try {
-        const saved = localStorage.getItem('donation-tracker-state');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          setState({
-            upiId: parsed.upiId || '',
-            current: parsed.current || 0,
-            goal: parsed.goal || 12000,
-          });
-        }
-      } catch (e) {
-        console.error('Failed to load state:', e);
-      }
-    };
-
-    loadState();
-
-    // Listen for storage changes (when home page updates)
-    const handleStorage = () => loadState();
-    window.addEventListener('storage', handleStorage);
-    
-    // Poll for updates every second
-    const interval = setInterval(loadState, 1000);
-
-    return () => {
-      window.removeEventListener('storage', handleStorage);
-      clearInterval(interval);
-    };
-  }, []);
-
-  const upiLink = state.upiId 
-    ? `upi://pay?pa=${state.upiId}&pn=Donation&cu=INR`
-    : '';
-
-  const formatAmount = (amount: number) => {
-    return amount.toLocaleString('en-IN');
-  };
-
-  
+  const formatAmount = (amount: number) => amount.toLocaleString('en-IN');
 
   return (
-    <Link to="/" className="min-h-screen bg-transparent flex items-center justify-center p-8 cursor-pointer">
+    <main className="min-h-screen bg-transparent flex items-center justify-center p-8">
       <div className="inline-flex flex-col border-4 border-foreground rounded-lg overflow-hidden bg-background">
-        {/* QR Code Area */}
         <div className="w-64 h-64 flex items-center justify-center bg-background p-4">
-          <QRCodeSVG
-            value={upiLink}
-            size={220}
-            level="H"
-            bgColor="transparent"
-            fgColor="currentColor"
-            className="text-foreground"
-          />
+          {loading ? (
+            <p className="text-sm text-muted-foreground text-center">Loading overlay…</p>
+          ) : missing || !state ? (
+            <p className="text-sm text-muted-foreground text-center px-4">
+              Open this overlay with the streamer&apos;s overlay link.
+            </p>
+          ) : upiLink ? (
+            <QRCodeSVG
+              value={upiLink}
+              size={220}
+              level="H"
+              bgColor="transparent"
+              fgColor="currentColor"
+              className="text-foreground"
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground text-center px-4">
+              Save a valid UPI ID on the dashboard to show the payment QR.
+            </p>
+          )}
         </div>
-        
-        {/* Goal Display */}
+
         <div className="border-t-4 border-foreground bg-background px-4 py-3">
           <p className="text-center text-2xl font-black tracking-tight text-foreground">
-            {formatAmount(state.current)}/{formatAmount(state.goal)}
+            {formatAmount(state?.current ?? 0)}/{formatAmount(state?.goal ?? 0)}
           </p>
         </div>
       </div>
-    </Link>
+    </main>
   );
 };
 
