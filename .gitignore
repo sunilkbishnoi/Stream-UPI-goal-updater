@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+coverage
 *.local
 
 # Editor directories and files
@@ -22,4 +23,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files. Keep local secrets and publishable keys out of git.
 .env
+.env.*
+!.env.example
+
+# Supabase CLI local metadata
+supabase/.temp

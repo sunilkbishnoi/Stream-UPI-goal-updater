@@ -21,6 +21,7 @@ export type Database = {
           date: string
           id: string
           name: string
+          owner_id: string | null
           status: string
           transaction_id: string
         }
@@ -30,6 +31,7 @@ export type Database = {
           date: string
           id?: string
           name: string
+          owner_id?: string | null
           status: string
           transaction_id: string
         }
@@ -39,8 +41,36 @@ export type Database = {
           date?: string
           id?: string
           name?: string
+          owner_id?: string | null
           status?: string
           transaction_id?: string
+        }
+        Relationships: []
+      }
+      overlay_public_state: {
+        Row: {
+          current: number
+          goal: number
+          overlay_token: string
+          owner_id: string
+          updated_at: string
+          upi_id: string | null
+        }
+        Insert: {
+          current?: number
+          goal?: number
+          overlay_token: string
+          owner_id: string
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Update: {
+          current?: number
+          goal?: number
+          overlay_token?: string
+          owner_id?: string
+          updated_at?: string
+          upi_id?: string | null
         }
         Relationships: []
       }
@@ -49,7 +79,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_overlay_state: {
+        Args: { p_token: string }
+        Returns: {
+          current: number
+          goal: number
+          upi_id: string | null
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

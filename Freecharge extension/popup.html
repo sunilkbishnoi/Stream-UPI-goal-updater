@@ -10,63 +10,84 @@
       padding: 0;
       box-sizing: border-box;
     }
-    
+
     body {
-      width: 300px;
+      width: 320px;
       font-family: system-ui, -apple-system, sans-serif;
       background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
       color: #fff;
       padding: 20px;
     }
-    
+
     .header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
-    
+
     .header h1 {
       font-size: 18px;
       font-weight: 600;
       margin-bottom: 4px;
     }
-    
+
     .header p {
       font-size: 12px;
       color: #94a3b8;
     }
-    
-    .status {
+
+    .status,
+    .panel {
       background: rgba(255,255,255,0.1);
       border-radius: 12px;
       padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
-    
+
     .status-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
+      gap: 8px;
     }
-    
+
     .status-row + .status-row {
       margin-top: 8px;
       padding-top: 8px;
       border-top: 1px solid rgba(255,255,255,0.1);
     }
-    
+
     .status-label {
       color: #94a3b8;
     }
-    
+
     .status-value {
       font-weight: 500;
+      text-align: right;
     }
-    
+
     .status-value.success {
       color: #10b981;
     }
-    
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    input {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      color: #fff;
+      font-size: 13px;
+    }
+
     .btn {
       width: 100%;
       padding: 12px 16px;
@@ -75,65 +96,74 @@
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s;
     }
-    
+
     .btn-primary {
       background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
       color: white;
     }
-    
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-    }
-    
-    .btn-primary:disabled {
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
-      transform: none;
     }
-    
+
     .btn-secondary {
       background: rgba(255,255,255,0.1);
       color: white;
       margin-top: 8px;
     }
-    
-    .btn-secondary:hover {
-      background: rgba(255,255,255,0.15);
+
+    .message {
+      min-height: 16px;
+      margin: 8px 0 12px;
+      font-size: 12px;
+      color: #fbbf24;
     }
-    
+
     .footer {
       text-align: center;
-      margin-top: 16px;
+      margin-top: 12px;
       font-size: 11px;
       color: #64748b;
     }
-    
-    .spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-right: 8px;
-      vertical-align: middle;
-    }
-    
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+
+    .hidden {
+      display: none;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>🔄 Freecharge Sync</h1>
-    <p>Auto-sync transactions to your tracker</p>
+    <h1>Freecharge Sync</h1>
+    <p>Sign in, then sync the current page</p>
   </div>
-  
+
+  <div class="panel" id="authPanel">
+    <label for="email">Streamer email</label>
+    <input id="email" type="email" autocomplete="username" />
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" />
+    <button class="btn btn-primary" id="signInBtn" type="button">Sign in</button>
+  </div>
+
+  <div class="panel hidden" id="sessionPanel">
+    <div class="status-row">
+      <span class="status-label">Signed in:</span>
+      <span class="status-value" id="sessionEmail">—</span>
+    </div>
+    <button class="btn btn-secondary" id="signOutBtn" type="button">Sign out</button>
+  </div>
+
+  <div class="panel">
+    <label for="supabaseUrl">Supabase URL</label>
+    <input id="supabaseUrl" type="url" />
+    <label for="publishableKey">Publishable key</label>
+    <input id="publishableKey" type="password" autocomplete="off" />
+    <button class="btn btn-secondary" id="saveSettingsBtn" type="button">Save project settings</button>
+  </div>
+
   <div class="status">
     <div class="status-row">
       <span class="status-label">Last sync:</span>
@@ -144,19 +174,21 @@
       <span class="status-value success" id="lastCount">0</span>
     </div>
   </div>
-  
-  <button class="btn btn-primary" id="syncBtn">
-    Open Freecharge & Sync
+
+  <p class="message" id="statusMessage"></p>
+
+  <button class="btn btn-primary" id="syncBtn" type="button">
+    Open Freecharge
   </button>
-  
-  <button class="btn btn-secondary" id="manualSync">
+
+  <button class="btn btn-secondary" id="manualSync" type="button">
     Sync Current Page
   </button>
-  
+
   <div class="footer">
-    Transactions sync automatically when you visit Freecharge
+    Sync runs only after you click Sync Current Page. Project xwkkfzjxhsyotabzbeow receives the data.
   </div>
-  
-  <script src="popup.js"></script>
+
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

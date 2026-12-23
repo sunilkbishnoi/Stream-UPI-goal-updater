@@ -1,4 +1,4 @@
-project_id = "tbgqyxhgkhtirxuccipd"
+project_id = "xwkkfzjxhsyotabzbeow"
 
 [functions.sync-freecharge]
-verify_jwt = false
+verify_jwt = true
