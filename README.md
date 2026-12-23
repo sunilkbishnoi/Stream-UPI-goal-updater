@@ -79,7 +79,9 @@ npm run build
 npm run preview
 ```
 
-`vercel.json` adds the SPA fallback for `/qr` and `/top-donors` and the security headers used by a Vercel deployment.
+`vercel.json` adds the SPA fallback for `/qr` and `/top-donors` and the security headers used by a Vercel deployment. It also deletes Vercel's default `Access-Control-Allow-Origin: *` header so static responses stay same-origin. The app loads its own scripts, styles, and fonts from the same origin, so that change does not require a cross-origin CORS policy.
+
+Vercel preview deployments inject `https://vercel.live/_next-live/feedback/feedback.js`. The Content-Security-Policy keeps `script-src 'self'`, so that preview toolbar script is blocked. That injection is not required for the app. Do not weaken CSP to allow the preview toolbar.
 
 ---
 
@@ -101,10 +103,10 @@ The default project is `tbgqyxhgkhtirxuccipd`. The publishable key is entered in
 These items cannot be completed by a source change alone:
 
 1. **Rotate the historical Supabase publishable key** if project `tbgqyxhgkhtirxuccipd` is still in use. Older GitHub commits reachable by SHA still contain a `.env` with `VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_SUPABASE_URL`. Current `main` does not contain `.env`. Git history was not rewritten.
-2. **Restore a public production deployment** only after backend access control is locked down. Then update the GitHub repository homepage, which currently points at `https://upigoalupdate.vercel.app/`.
+2. **Restore a public production deployment** only after backend access control is locked down. Do not treat `https://upigoalupdate.vercel.app` as live while it returns `DEPLOYMENT_NOT_FOUND`. The GitHub repository homepage still points at that dead alias. Clearing the homepage is a repository setting change.
 3. **Set Vercel environment variables** `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. This repository does not change Vercel settings.
-4. **Protect `main`**, require review, and require the CI checks. This repository adds the workflow and Dependabot config; it does not change GitHub branch protection or other repository settings.
-5. **Enable Dependabot alerts and security updates** in GitHub repository settings if they are still disabled.
+4. **Protect `main`** with a ruleset that restricts deletions, blocks force pushes, and requires a pull request before merging. Required approving reviews can be 0. Also require the CI checks if desired.
+5. **Enable Dependabot alerts and Dependabot security updates** in GitHub repository settings. `security_and_analysis.dependabot_security_updates` is currently disabled.
 6. **Apply the Supabase migration and redeploy `sync-freecharge`** on a non-production project first. This repository does not apply migrations to a live project.
 7. **Create the streamer Auth user** in Supabase. Legacy donation rows with no owner stay inaccessible until an owner is assigned.
 8. **Set `ALLOWED_ORIGINS`** on the function if the restored site origin is not already allowed. Chrome extension origins are accepted by pattern.

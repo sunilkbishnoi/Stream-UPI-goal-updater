@@ -12,6 +12,15 @@ describe("Vercel hosting configuration", () => {
   const config = readJson("vercel.json") as {
     rewrites?: Array<{ source: string; destination: string }>;
     headers?: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    routes?: Array<{
+      src: string;
+      continue?: boolean;
+      transforms?: Array<{
+        type: string;
+        op: string;
+        target?: { key: string };
+      }>;
+    }>;
   };
 
   it("rewrites client routes to the SPA shell", () => {
@@ -41,6 +50,28 @@ describe("Vercel hosting configuration", () => {
     expect(csp).toContain("wss://*.supabase.co");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toContain("vercel.live");
+  });
+
+  it("removes Vercel's wildcard CORS header so responses stay same-origin", () => {
+    const headerSet = config.headers?.[0]?.headers ?? [];
+    expect(headerSet.some((header) => header.key === "Access-Control-Allow-Origin" && header.value === "*")).toBe(false);
+
+    expect(config.routes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          continue: true,
+          transforms: expect.arrayContaining([
+            expect.objectContaining({
+              type: "response.headers",
+              op: "delete",
+              target: { key: "Access-Control-Allow-Origin" },
+            }),
+          ]),
+        }),
+      ]),
+    );
   });
 });
 
