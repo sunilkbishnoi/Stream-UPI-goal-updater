@@ -9,6 +9,7 @@ interface Donor {
 
 interface TopDonorsProps {
   donors: Donor[];
+  overlayPath?: string;
 }
 
 const getRankStyle = (rank: number) => {
@@ -44,7 +45,7 @@ const getRankStyle = (rank: number) => {
   }
 };
 
-export const TopDonors = ({ donors }: TopDonorsProps) => {
+export const TopDonors = ({ donors, overlayPath = '/top-donors' }: TopDonorsProps) => {
   const top3 = donors.slice(0, 3);
 
   return (
@@ -54,9 +55,9 @@ export const TopDonors = ({ donors }: TopDonorsProps) => {
           <Trophy className="w-5 h-5 text-amber-500" />
           <h3 className="font-semibold text-foreground">Top Donors</h3>
         </div>
-        <Link to="/top-donors">
-          <Button variant="ghost" size="sm" className="gap-1.5">
-            View All
+        <Link to={overlayPath}>
+          <Button variant="ghost" size="sm" className="gap-1.5" aria-label="Open public goal overlay">
+            View overlay
             <ExternalLink className="w-3.5 h-3.5" />
           </Button>
         </Link>
@@ -71,7 +72,7 @@ export const TopDonors = ({ donors }: TopDonorsProps) => {
           top3.map((donor, index) => {
             const rank = index + 1;
             const style = getRankStyle(rank);
-            
+
             return (
               <div
                 key={donor.name}

@@ -42,7 +42,7 @@ export const TransactionHistory = ({ transactions, onDelete }: TransactionHistor
           {transactions.length} transaction{transactions.length !== 1 ? 's' : ''}
         </span>
       </div>
-      
+
       <ScrollArea className="h-64">
         {transactions.length === 0 ? (
           <div className="flex items-center justify-center h-full text-muted-foreground py-12">
@@ -70,7 +70,8 @@ export const TransactionHistory = ({ transactions, onDelete }: TransactionHistor
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    aria-label={`Delete transaction of ₹${transaction.amount.toLocaleString('en-IN')}`}
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 focus-visible:opacity-100"
                     onClick={() => onDelete(transaction.id)}
                   >
                     <Trash2 className="w-4 h-4" />

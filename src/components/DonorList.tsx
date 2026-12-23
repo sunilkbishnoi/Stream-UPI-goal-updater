@@ -28,17 +28,18 @@ export const DonorList = ({ donors, onClear }: DonorListProps) => {
       <div className="flex justify-between items-center px-5 py-4 border-b border-border">
         <h3 className="font-semibold text-foreground flex items-center gap-2">
           <User className="w-4 h-4" />
-          Donors
+          Recent donations
         </h3>
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted-foreground">
-            {donors.length} donor{donors.length !== 1 ? 's' : ''}
+            {donors.length} donation{donors.length !== 1 ? 's' : ''}
           </span>
           {donors.length > 0 && onClear && (
             <Button
               variant="ghost"
               size="sm"
               onClick={onClear}
+              aria-label="Clear donation list"
               className="text-destructive hover:text-destructive hover:bg-destructive/10 h-7 px-2"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -46,11 +47,11 @@ export const DonorList = ({ donors, onClear }: DonorListProps) => {
           )}
         </div>
       </div>
-      
+
       <ScrollArea className="h-64">
         {donors.length === 0 ? (
           <div className="flex items-center justify-center h-full text-muted-foreground py-12">
-            No donors yet
+            No donations yet
           </div>
         ) : (
           <div className="divide-y divide-border">
