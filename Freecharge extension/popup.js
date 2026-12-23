@@ -5,7 +5,7 @@ import {
   normalizeSupabaseUrl,
   syncEndpoint,
 } from './config.js';
-import { filterUnsyncedTransactions, markTransactionsSeen, postTransactions } from './sync.js';
+import { filterUnsyncedTransactions, markTransactionsSeen, normalizeTransactionForSync, postTransactions } from './sync.js';
 
 const storage = {
   get(keys) {
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const fresh = await filterUnsyncedTransactions(scraped, storage);
+      const fresh = (await filterUnsyncedTransactions(scraped, storage)).map(normalizeTransactionForSync);
       if (fresh.length === 0) {
         setMessage('No new transactions to sync.');
         return;

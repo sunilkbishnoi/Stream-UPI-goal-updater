@@ -1,3 +1,32 @@
+const ALLOWED_STATUSES = new Set(['Success', 'Completed', 'Pending', 'Failed', 'Failure']);
+
+export function normalizeTransactionForSync(tx) {
+  const statusText = String(tx?.status || '').trim();
+  const lowered = statusText.toLowerCase();
+  let status = 'Pending';
+  if (ALLOWED_STATUSES.has(statusText)) {
+    status = statusText;
+  } else if (lowered.includes('completed')) {
+    status = 'Completed';
+  } else if (lowered.includes('success')) {
+    status = 'Success';
+  } else if (lowered.includes('fail')) {
+    status = 'Failed';
+  } else if (lowered.includes('pending')) {
+    status = 'Pending';
+  }
+
+  const date = String(tx?.date || '').trim() || 'unknown';
+  return {
+    ...tx,
+    transactionId: String(tx?.transactionId || '').trim(),
+    name: String(tx?.name || '').trim() || 'Freecharge Transaction',
+    date: date.slice(0, 64),
+    status,
+    amount: Number(tx?.amount),
+  };
+}
+
 export function buildSyncHeaders({ accessToken, publishableKey }) {
   return {
     Authorization: `Bearer ${accessToken}`,

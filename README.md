@@ -12,8 +12,8 @@ This repository is licensed under the Apache License 2.0. See [LICENSE](LICENSE)
 
 Stream-UPI-Goal-Updater has two parts:
 
-1. **Website** — a Vite + React app for the streamer dashboard and OBS overlay pages
-2. **Freecharge Browser Extension** — reads the logged-in Freecharge transactions page and syncs rows to Supabase
+1. **Website** — a Vite + React app. The dashboard requires streamer sign-in. OBS overlay pages stay public through an overlay token.
+2. **Freecharge Browser Extension** — after the streamer signs in and clicks **Sync Current Page**, it reads the Freecharge transactions page and posts rows to the authenticated sync function.
 
 The current public alias `https://upigoalupdate.vercel.app` is **not currently serving** this app. Overlay URLs on that host are unavailable until a public deployment is restored. Do not treat the GitHub homepage link as a live site.
 
@@ -21,23 +21,25 @@ Local routes after `npm run dev` or `npm run preview`:
 
 | Feature | Local path |
 | --- | --- |
-| Dashboard | `/` |
-| QR / donation overlay | `/qr` |
-| Top donors | `/top-donors` |
+| Dashboard (sign-in required) | `/` |
+| Sign in | `/login` |
+| Privacy notice | `/privacy` |
+| QR / donation overlay | `/qr?overlay=<overlay_token>` |
+| Goal overlay | `/top-donors?overlay=<overlay_token>` |
 
 ---
 
 ## Access model
 
-The intended production model is:
+- The streamer signs in with Supabase Auth email and password. No account is hardcoded.
+- The dashboard `/` requires that signed-in streamer.
+- `sync-freecharge` requires the streamer's Supabase access token (`Authorization: Bearer <token>` and `apikey: <publishable key>`). JWT verification is on. The function uses a user-scoped client and does not use the service role.
+- `freecharge_transactions` rows belong to `owner_id`. Only the authenticated owner can read or write those rows.
+- Overlay pages `/qr` and `/top-donors` stay usable without a dashboard login. They read `?overlay=<overlay_token>` and call `get_overlay_state`, which returns only goal, current total, and the public UPI ID. They do not show payer names, transaction IDs, or individual payment rows.
+- The signed-in dashboard creates or reuses the owner's overlay token and publishes goal, current total, and UPI ID to `overlay_public_state`.
+- The extension signs in with the same streamer account and syncs only after **Sync Current Page**. It does not reload the Freecharge page on a timer.
 
-- The streamer signs in with Supabase Auth email and password.
-- The dashboard requires that signed-in streamer.
-- `sync-freecharge` requires the streamer's Supabase access token.
-- Overlay pages `/qr` and `/top-donors` stay usable without a dashboard login, and they must not expose payer names, transaction IDs, or individual payment rows.
-- The extension signs in with the same streamer account and syncs only after an explicit user action.
-
-The unpacked extension and `supabase/config.toml` use Supabase project `tbgqyxhgkhtirxuccipd`. The ZIP historically linked from this README posted to a different project, `ukztixhjtgewjmkpulgp`. Confirm the installed extension matches the reviewed unpacked source before use.
+The unpacked extension, rebuilt `Freecharge-extension.zip`, and `supabase/config.toml` use Supabase project `tbgqyxhgkhtirxuccipd`. Do not use an older ZIP that posted to `ukztixhjtgewjmkpulgp`.
 
 ---
 
@@ -83,9 +85,14 @@ npm run preview
 
 ## Extension
 
-Load the reviewed unpacked folder `Freecharge extension/` with Chrome **Load unpacked**. Prefer that folder over an older ZIP until the archive is rebuilt from the same source.
+Load the reviewed unpacked folder `Freecharge extension/` with Chrome **Load unpacked**, or install the rebuilt `Freecharge-extension.zip` from this repository.
 
-Sync should happen only after an explicit user action. Do not leave a timer reloading the Freecharge transactions page.
+1. Open the extension popup and save the project URL and publishable key.
+2. Sign in with the same streamer email and password used on the dashboard.
+3. Open the Freecharge transactions page.
+4. Click **Sync Current Page**. Sync does not start on a timer and does not reload the payment page.
+
+The default project is `tbgqyxhgkhtirxuccipd`. The publishable key is entered in the popup and is not committed.
 
 ---
 
@@ -98,6 +105,9 @@ These items cannot be completed by a source change alone:
 3. **Set Vercel environment variables** `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. This repository does not change Vercel settings.
 4. **Protect `main`**, require review, and require the CI checks. This repository adds the workflow and Dependabot config; it does not change GitHub branch protection or other repository settings.
 5. **Enable Dependabot alerts and security updates** in GitHub repository settings if they are still disabled.
+6. **Apply the Supabase migration and redeploy `sync-freecharge`** on a non-production project first. This repository does not apply migrations to a live project.
+7. **Create the streamer Auth user** in Supabase. Legacy donation rows with no owner stay inaccessible until an owner is assigned.
+8. **Set `ALLOWED_ORIGINS`** on the function if the restored site origin is not already allowed. Chrome extension origins are accepted by pattern.
 
 ---
 

@@ -3,6 +3,7 @@ import {
   buildSyncHeaders,
   filterUnsyncedTransactions,
   markTransactionsSeen,
+  normalizeTransactionForSync,
   postTransactions,
 } from '../sync.js';
 import { DEFAULT_PROJECT_REF, DEFAULT_SUPABASE_URL, syncEndpoint } from '../config.js';
@@ -127,5 +128,25 @@ describe('postTransactions', () => {
 
     expect(result.success).toBe(true);
     expect(result.inserted).toBe(1);
+  });
+});
+
+describe('normalizeTransactionForSync', () => {
+  test('fills backend-required fields without inventing a successful status', () => {
+    expect(
+      normalizeTransactionForSync({
+        transactionId: ' TXN2 ',
+        name: '',
+        date: '',
+        status: 'Unknown',
+        amount: 40,
+      }),
+    ).toEqual({
+      transactionId: 'TXN2',
+      name: 'Freecharge Transaction',
+      date: 'unknown',
+      status: 'Pending',
+      amount: 40,
+    });
   });
 });

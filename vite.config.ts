@@ -27,6 +27,10 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: "node",
-    include: ["tests/**/*.{test,spec}.{ts,tsx}", "src/**/*.{test,spec}.{ts,tsx}"],
+    include: [
+      "tests/**/*.{test,spec}.{ts,tsx}",
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "supabase/tests/**/*.{test,spec}.{ts,tsx}",
+    ],
   },
 }));

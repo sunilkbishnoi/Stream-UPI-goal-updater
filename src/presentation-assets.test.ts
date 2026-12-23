@@ -1,24 +1,23 @@
-import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, it } from "node:test";
+import { describe, expect, it } from "vitest";
 
 const root = resolve(import.meta.dirname, "..");
 
 describe("self-hosted presentation assets", () => {
   it("does not import Google Fonts and declares a local Inter face", () => {
     const css = readFileSync(resolve(root, "src/index.css"), "utf8");
-    assert.equal(css.includes("fonts.googleapis.com"), false);
-    assert.equal(css.includes("@import"), false);
-    assert.equal(css.includes("@font-face"), true);
-    assert.equal(css.includes("/fonts/"), true);
-    assert.equal(css.includes("Inter"), true);
+    expect(css.includes("fonts.googleapis.com")).toBe(false);
+    expect(css.includes("@import")).toBe(false);
+    expect(css.includes("@font-face")).toBe(true);
+    expect(css.includes("/fonts/")).toBe(true);
+    expect(css.includes("Inter")).toBe(true);
   });
 
   it("ships the Inter font and its OFL license", () => {
-    assert.equal(existsSync(resolve(root, "public/fonts/InterVariable.woff2")), true);
+    expect(existsSync(resolve(root, "public/fonts/InterVariable.woff2"))).toBe(true);
     const license = readFileSync(resolve(root, "public/fonts/LICENSE.txt"), "utf8");
-    assert.equal(license.includes("SIL OPEN FONT LICENSE"), true);
+    expect(license.includes("SIL OPEN FONT LICENSE")).toBe(true);
   });
 
   it("ships locally generated donation sounds and documents Mixkit replacement", () => {
@@ -33,14 +32,14 @@ describe("self-hosted presentation assets", () => {
       "celebration.wav",
     ];
     for (const name of names) {
-      assert.equal(existsSync(resolve(root, "public/sounds", name)), true);
+      expect(existsSync(resolve(root, "public/sounds", name))).toBe(true);
     }
     const notice = readFileSync(resolve(root, "public/sounds/NOTICE.txt"), "utf8");
-    assert.equal(notice.toLowerCase().includes("mixkit"), true);
-    assert.equal(notice.toLowerCase().includes("generated"), true);
+    expect(notice.toLowerCase().includes("mixkit")).toBe(true);
+    expect(notice.toLowerCase().includes("generated")).toBe(true);
   });
 
   it("removes the unused chart helper that wrote CSS through innerHTML", () => {
-    assert.equal(existsSync(resolve(root, "src/components/ui/chart.tsx")), false);
+    expect(existsSync(resolve(root, "src/components/ui/chart.tsx"))).toBe(false);
   });
 });
