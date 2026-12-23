@@ -1,0 +1,5 @@
+Donation alert sounds in this folder are original tones generated for this project.
+
+The previous implementation loaded preview MP3 files from Mixkit. The Mixkit Sound Effects Free License allows those files to be used inside an end product, but it does not allow redistributing the raw sound files with source code. Those Mixkit files are not included here.
+
+If a generated file cannot be loaded at runtime, the app falls back to a short tone created with the Web Audio API.
