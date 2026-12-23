@@ -1,246 +1,73 @@
-Here is your **final cleaned, structured, simple-to-follow README** with all required Supabase steps, local hosting steps, extension setup steps & without unnecessary bulk.
+# Freecharge Transaction Sync
 
-You can **replace your existing README.md completely with this file as-is**.
+Chrome extension that copies selected Freecharge transaction rows into the streamer's Supabase project after an explicit sync.
 
----
+This folder is `Freecharge extension/`. Load that folder unpacked. Do not use a path named `extension/`.
 
-# 🚀 Stream-UPI-Goal-Updater
+## Which project receives data
 
-A tool for streamers to **auto-update donation goals using Freecharge UPI payments**, store transactions in Supabase & display goal overlays on OBS or browser.
+The default backend is Supabase project `tbgqyxhgkhtirxuccipd`:
 
-Made by **[Sunil Bishnoi](https://github.com/sunilkbishnoi)**
+- URL: `https://tbgqyxhgkhtirxuccipd.supabase.co`
+- Sync function: `https://tbgqyxhgkhtirxuccipd.supabase.co/functions/v1/sync-freecharge`
 
----
+The older ZIP pointed at project `ukztixhjtgewjmkpulgp`. That project is not used by this extension.
 
-## 📌 Features
+The popup lets you change the Supabase URL and publishable key. Data goes to whichever project those settings name.
 
-* Auto reads Freecharge transaction history
-* Stores only **new transactions** to Supabase
-* Tracks goal progress and donors
-* OBS/Streaming overlays supported
-* Can be self-hosted with your own Supabase
-* No old duplicate transactions synced
+## What you need
 
----
+- A streamer account on the same Supabase project, signed in with email and password
+- The project's **publishable** key (the public anon/publishable key). Do not paste a service-role key into this extension
+- The unpacked `Freecharge extension` folder, or `Freecharge-extension.zip` rebuilt from that folder
 
-# 🧩 Project Structure
+## Load the extension
 
-```
-📦 Stream-UPI-Goal-Updater
-├─ 🌐 Web Frontend (Goal Display + Donor List)
-└─ 🧩 Freecharge Chrome Extension (Syncs transactions)
-```
+1. Open Chrome and go to `chrome://extensions`
+2. Enable **Developer Mode**
+3. Click **Load unpacked**
+4. Select the `Freecharge extension` folder from this repository
 
-Works together like this:
+If you downloaded the ZIP, extract it first and select the extracted `Freecharge extension` folder.
 
-Freecharge → Chrome Extension → Supabase → Website → OBS Overlay
+## Sign in and sync
 
----
+1. Click the extension icon
+2. Paste the project publishable key and save project settings
+3. Sign in with the streamer email and password
+4. Open [https://www.freecharge.in/transactions-history](https://www.freecharge.in/transactions-history) while logged in to Freecharge
+5. Click **Sync Current Page**
 
-# 🔧 Setup Guide (Run with your own Supabase)
+Sync runs only after that explicit click. The extension does not reload the Freecharge page and does not sync on a timer.
 
-Follow step by step ↓
+The content script reads transaction ID, name, date, status, and amount from the visible history page. It keeps the observed status. Rows without a stable transaction ID are skipped.
 
----
+The popup sends:
 
-## 1️⃣ Clone & Install
+- `Authorization: Bearer <streamer access token>`
+- `apikey: <publishable key>`
 
-```bash
-git clone https://github.com/sunilkbishnoi/Stream-UPI-goal-updater
-cd Stream-UPI-Goal-Updater
-npm install
-```
+to `sync-freecharge`. Transaction IDs are remembered only after a successful sync, so a failed request can be retried.
 
----
+## Self-hosting a different Supabase project
 
-## 2️⃣ Create Supabase Project
+1. Deploy this repository's `sync-freecharge` function and database migrations to your project
+2. In the extension popup, save your `https://<project-ref>.supabase.co` URL and publishable key
+3. Sign in with a user from that project
 
-Go to [https://supabase.com](https://supabase.com) → create project
+The extension never needs the service-role key.
 
-Copy your:
+## Tests
 
-✔ Project ID
-✔ URL
-✔ Anon Key
-✔ Service Role Key
-
----
-
-## 3️⃣ Setup `.env`
-
-Create `.env` inside project root and fill with your project details:
-
-```env
-VITE_SUPABASE_PROJECT_ID="your-project-id"
-VITE_SUPABASE_URL="https://your-project-id.supabase.co"
-VITE_SUPABASE_PUBLISHABLE_KEY="sb-pub-xxxxxxxxxxxx"
-```
-
----
-
-## 4️⃣ Update Chrome Extension Endpoint
-
-Open file:
-
-```
-extension/content.js
-```
-
-Replace:
-
-```js
-const API_ENDPOINT = "https://your-project-id.supabase.co/functions/v1/sync-freecharge";
-```
-
----
-
-## 5️⃣ Update Supabase Config
-
-Open:
-
-```
-supabase/config.toml
-```
-
-Replace project id:
-
-```
-project_id = "your-project-id"
-```
-
----
-
-## 6️⃣ Link DB & Create Tables Automatically
+From the repository root, after installing Vitest locally:
 
 ```bash
-npx supabase link --project-ref your-project-id
-npx supabase db push
+npx vitest run --config "Freecharge extension/vitest.config.js"
 ```
 
-This creates table automatically:
-
-| Column         | Type      | Notes            |
-| -------------- | --------- | ---------------- |
-| id             | uuid      | Primary key      |
-| transaction_id | text      | Unique ref ID    |
-| name           | text      | Sender/Merchant  |
-| date           | text      | Transaction date |
-| status         | text      | Always Success   |
-| amount         | numeric   | Amount           |
-| created_at     | timestamp | Auto             |
-
----
-
-## 7️⃣ Deploy Sync Function
+Run that command from the `Freecharge extension` directory if the config include path does not resolve from the root:
 
 ```bash
-npx supabase functions deploy sync-freecharge
+cd "Freecharge extension"
+npx vitest run --config vitest.config.js
 ```
-
-Go to Supabase Dashboard → Functions → `sync-freecharge`
-Add env:
-
-```
-SUPABASE_URL=https://your-project-id.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-```
-
-Save → Redeploy if needed.
-
----
-
-## 8️⃣ Load Chrome Extension
-
-1. Open Google Chrome
-2. Go to `chrome://extensions`
-3. Enable **Developer Mode**
-4. Click **Load Unpacked**
-5. Select `extension/` folder
-
----
-
-# 🚀 Start Using
-
-1. Open **Freecharge login**
-2. Visit page:
-   [https://www.freecharge.in/transactions-history](https://www.freecharge.in/transactions-history)
-3. Extension auto detects transactions
-
-### First time:
-
-🟡 Baseline saved → No old sync
-
-### New donations:
-
-🟢 Auto sync → stored in Supabase
-
----
-
-# 🏠 Run Website Locally
-
-```bash
-npm run dev
-```
-
-Open in browser:
-
-```
-http://localhost:8080
-```
-
-You will see:
-
-✔ Goal Progress
-✔ Transactions list
-✔ Overlay links
-
----
-
-# 🎥 OBS Overlay URLs
-
-| Display     | URL                         |
-| ----------- | --------------------------- |
-| Donation QR | `http://localhost:8080/qr`         |
-| Top Donors  | `http://localhost:8080/top-donors` |
-
-(Replace with your hosted domain if deployed)
-
----
-
-# 🔥 Hosting
-
-Deploy easily:
-
-### Vercel (Recommended)
-
-
-# Troubleshooting
-
-| Issue                | Solution                                    |
-| -------------------- | ------------------------------------------- |
-| No data syncing      | Check API_ENDPOINT & deployed function      |
-| Sync failed          | Supabase CORS/env missing in function       |
-| Old data syncing     | This extension saves baseline automatically |
-| Want to resync fresh | Run `chrome.storage.local.clear()`          |
-
----
-
-# Author
-
-**Sunil Bishnoi**
-
-📌 GitHub: [https://github.com/sunilkbishnoi](https://github.com/sunilkbishnoi)
-
-⭐ If this helped you — star the repo!
-
----
-
-# Future Upgrades (possible)
-
-* Live donation popup on OBS
-* Telegram/Discord bot notifications
-* Admin panel for transaction editing
-* Donor leaderboard animations
-* Custom Sound/voice alerts
-* Multi-UPI support
----

@@ -1,19 +1,24 @@
 {
   "manifest_version": 3,
   "name": "Freecharge Transaction Sync",
-  "version": "1.0.0",
-  "description": "Automatically sync Freecharge transactions to your donation tracker",
+  "version": "1.1.0",
+  "description": "Sync Freecharge transactions to your donation tracker after you sign in and click Sync",
   "permissions": ["storage", "activeTab"],
-  "host_permissions": ["https://www.freecharge.in/*"],
+  "host_permissions": [
+    "https://www.freecharge.in/*",
+    "https://tbgqyxhgkhtirxuccipd.supabase.co/*",
+    "https://*.supabase.co/*"
+  ],
   "content_scripts": [
     {
       "matches": ["https://www.freecharge.in/transactions-history*"],
-      "js": ["content.js"],
+      "js": ["parser.js", "content.js"],
       "run_at": "document_idle"
     }
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "action": {
     "default_popup": "popup.html",
