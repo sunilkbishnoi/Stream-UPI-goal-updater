@@ -11,7 +11,6 @@ export function useBackendStatus(): BackendStatus {
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
-      setStatus("missing");
       return;
     }
 

@@ -6,7 +6,7 @@ import { getDonationSoundStatus, initDonationSounds } from '@/lib/sounds';
 
 const VOLUME_KEY = 'donation-sound-volume';
 
-export const getVolume = (): number => {
+const getVolume = (): number => {
   try {
     const saved = localStorage.getItem(VOLUME_KEY);
     return saved ? parseFloat(saved) : 0.3;

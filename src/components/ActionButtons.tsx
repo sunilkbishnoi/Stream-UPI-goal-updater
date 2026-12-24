@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Settings, RotateCcw } from 'lucide-react';
 import {
@@ -34,9 +34,13 @@ export const ActionButtons = ({ currentGoal, onSetGoal, onReset }: ActionButtons
   const [open, setOpen] = useState(false);
   const [goalError, setGoalError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setGoalInput(currentGoal.toString());
-  }, [currentGoal]);
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (nextOpen) {
+      setGoalInput(currentGoal.toString());
+      setGoalError(null);
+    }
+  };
 
   const handleSaveGoal = () => {
     const value = parseWholeRupeeAmount(goalInput);
@@ -51,7 +55,7 @@ export const ActionButtons = ({ currentGoal, onSetGoal, onReset }: ActionButtons
 
   return (
     <div className="flex gap-3 justify-center">
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
           <Button variant="outline" className="gap-2">
             <Settings className="w-4 h-4" />

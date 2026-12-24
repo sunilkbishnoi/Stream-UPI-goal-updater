@@ -61,7 +61,11 @@ export function useOverlayPublisher(
   }, [ownerId, goal, current, upiId]);
 
   useEffect(() => {
-    void publish();
+    const publishOverlay = async () => {
+      await publish();
+    };
+
+    void publishOverlay();
   }, [publish]);
 
   return { overlayToken, error, republish: publish };
@@ -71,12 +75,17 @@ export function usePublicOverlayState(token: string | null) {
   const [state, setState] = useState<OverlayPublicState | null>(null);
   const [loading, setLoading] = useState(Boolean(token));
   const [missing, setMissing] = useState(!token);
+  const [seenToken, setSeenToken] = useState(token);
+
+  if (token !== seenToken) {
+    setSeenToken(token);
+    setState(null);
+    setLoading(Boolean(token));
+    setMissing(!token);
+  }
 
   useEffect(() => {
     if (!token) {
-      setState(null);
-      setLoading(false);
-      setMissing(true);
       return;
     }
 
@@ -103,7 +112,6 @@ export function usePublicOverlayState(token: string | null) {
       setLoading(false);
     };
 
-    setLoading(true);
     void load();
     const interval = window.setInterval(() => {
       void load();
