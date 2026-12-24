@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,10 +13,12 @@ interface UPIInputProps {
 
 export const UPIInput = ({ upiId, onSave }: UPIInputProps) => {
   const [inputValue, setInputValue] = useState(upiId);
+  const [syncedUpiId, setSyncedUpiId] = useState(upiId);
 
-  useEffect(() => {
+  if (upiId !== syncedUpiId) {
+    setSyncedUpiId(upiId);
     setInputValue(upiId);
-  }, [upiId]);
+  }
 
   const handleSave = () => {
     const normalized = normalizeUpiId(inputValue);
