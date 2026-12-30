@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    groups:
+      eslint-toolchain:
+        patterns:
+          - "@eslint/js"
+          - "eslint"
+          - "typescript-eslint"
+          - "eslint-plugin-*"
     labels:
       - dependencies
 
